@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using BeatSaberMarkupLanguage.Attributes;
 using BeatSaberMarkupLanguage.Components.Settings;
 using BeatSaberMarkupLanguage.Settings;
@@ -43,6 +43,13 @@ internal class SettingsHost : IInitializable, IDisposable
     {
         get => _settings.PosY;
         set => _settings.PosY = value;
+    }
+
+    [UIValue("pos-z-value")]
+    internal float PosZ
+    {
+        get => _settings.PosZ;
+        set => _settings.PosZ = value;
     }
 
     [UIValue("scale-value")]

@@ -1,4 +1,4 @@
-using HMUI;
+﻿using HMUI;
 using System;
 using System.ComponentModel;
 using UnityEngine;
@@ -16,6 +16,7 @@ internal class MenuScaleController : IInitializable, IDisposable
     private ScreenModeController _screenModeController;
 
     private Transform _bottomScreen;
+    private float? _basePosZ;
 
     [Inject]
     public void Construct(SiraLog logger, Settings settings, HierarchyManager hierarchyManager, ScreenModeController screenModeController)
@@ -48,7 +49,9 @@ internal class MenuScaleController : IInitializable, IDisposable
 
     private void OnSettingsPropertyChanged(object sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(Settings.Scale) || e.PropertyName == nameof(Settings.PosY))
+        if (e.PropertyName == nameof(Settings.Scale) ||
+            e.PropertyName == nameof(Settings.PosY) ||
+            e.PropertyName == nameof(Settings.PosZ))
         {
             UpdateScale();
         }
@@ -65,11 +68,14 @@ internal class MenuScaleController : IInitializable, IDisposable
             return;
         }
 
+        _basePosZ ??= screenModeData.position.z;
+
         // menu screen (scale 1.0) was originally at y = 1.35 and at scale 1.5 it is at y = 0.85
         // therefore, at scale 1.0, the screen system must be moved up by y += 0.5, plus any custom user offset
         float offset = Mathf.Max(0, 1.5f - 1f * _settings.Scale) + _settings.PosY;
 
         screenModeData.position.y = offset;
+        screenModeData.position.z = _basePosZ.Value + _settings.PosZ;
         screenModeData.scale = _settings.Scale;
 
         _screenModeController.SetDefaultMode();
